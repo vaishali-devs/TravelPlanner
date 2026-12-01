@@ -11,6 +11,7 @@ import {
 import { formatBudget, formatDate } from "../format.js";
 import StatusBadge from "../components/StatusBadge.jsx";
 import ActivityForm from "../components/ActivityForm.jsx";
+import ActivityCalendar from "../components/ActivityCalendar.jsx";
 import Itinerary from "../components/Itinerary.jsx";
 
 export default function TripDetailsPage() {
@@ -21,6 +22,7 @@ export default function TripDetailsPage() {
   const [error, setError] = useState("");
   // null = form hidden, {} = adding a new activity, otherwise the activity being edited
   const [formActivity, setFormActivity] = useState(null);
+  const [viewMode, setViewMode] = useState("list");
 
   useEffect(() => {
     Promise.all([getTrip(id), getActivities(id)])
@@ -130,8 +132,36 @@ export default function TripDetailsPage() {
         )}
       </dl>
 
-      <div className="mt-8 mb-3 flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Itinerary</h2>
+      <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 className="text-xl font-semibold">Itinerary</h2>
+          <div
+            role="group"
+            aria-label="Itinerary view"
+            className="inline-flex rounded border border-gray-300 bg-white p-0.5 text-sm"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              aria-pressed={viewMode === "list"}
+              className={`rounded px-3 py-1 ${
+                viewMode === "list" ? "bg-blue-600 text-white" : "text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              List
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("calendar")}
+              aria-pressed={viewMode === "calendar"}
+              className={`rounded px-3 py-1 ${
+                viewMode === "calendar" ? "bg-blue-600 text-white" : "text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              Calendar
+            </button>
+          </div>
+        </div>
         {!formActivity && (
           <button
             onClick={() => setFormActivity({})}
@@ -156,7 +186,18 @@ export default function TripDetailsPage() {
         </div>
       )}
 
-      <Itinerary activities={activities} onEdit={setFormActivity} onDelete={handleDeleteActivity} />
+      {viewMode === "list" ? (
+        <Itinerary activities={activities} onEdit={setFormActivity} onDelete={handleDeleteActivity} />
+      ) : (
+        <ActivityCalendar
+          key={trip.id}
+          activities={activities}
+          startDate={trip.start_date}
+          endDate={trip.end_date}
+          onEdit={setFormActivity}
+          onDelete={handleDeleteActivity}
+        />
+      )}
     </div>
   );
 }
